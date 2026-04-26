@@ -32,3 +32,25 @@ Aturan gejala dan red flag dirancang untuk kebutuhan edukatif dengan merujuk pol
 - NHS: tanda dehidrasi pada bayi dan anak
 
 Sistem ini **bukan** alat diagnosis medis final dan tidak menggantikan pemeriksaan dokter.
+
+## Deploy ke Netlify Functions
+
+Project ini juga sudah disiapkan untuk opsi deploy Flask lewat Netlify Functions.
+
+File penting:
+
+- `netlify/functions/app.py`: wrapper WSGI Flask ke handler Netlify
+- `netlify.toml`: konfigurasi functions, bundling file, dan rewrite route
+
+Alurnya:
+
+1. Netlify menjalankan `handler` pada `netlify/functions/app.py`
+2. Wrapper memuat object `app` dari `app.py`
+3. Semua route selain asset statis diarahkan ke function
+4. Asset pada `/static/*` tetap bisa disajikan langsung
+
+Catatan:
+
+- `app.run()` tidak dipakai saat deploy Netlify
+- Template, asset statis, dan modul `systems` ikut dibundle lewat `included_files`
+- Deploy function tetap bisa mengalami cold start pada request pertama
