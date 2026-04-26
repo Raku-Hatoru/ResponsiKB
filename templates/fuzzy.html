@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Sistem Fuzzy{% endblock %}
+
+{% block content %}
+<section class="page-intro" data-reveal>
+    <span class="eyebrow">Sistem Fuzzy</span>
+    <h1>Ukur tingkat keparahan demam anak kecil secara bertahap.</h1>
+    <p>
+        Nilai suhu, durasi demam, dan kondisi anak diolah dengan inferensi fuzzy agar hasil lebih fleksibel
+        daripada batas tegas biasa.
+    </p>
+</section>
+
+<section class="metric-strip" data-reveal>
+    <article class="metric-card">
+        <span class="small-caption">Input utama</span>
+        <strong>{{ "%02d"|format(fuzzy_overview.input_count) }}</strong>
+        <p>suhu, durasi, dan kondisi anak</p>
+    </article>
+    <article class="metric-card">
+        <span class="small-caption">Fuzzy rules</span>
+        <strong>{{ "%02d"|format(fuzzy_overview.rule_count) }}</strong>
+        <p>aturan untuk inferensi Mamdani</p>
+    </article>
+    <article class="metric-card">
+        <span class="small-caption">Output scale</span>
+        <strong>{% if result %}{{ "%.1f"|format(result.final_score) }}{% else %}0-100{% endif %}</strong>
+        <p>rentang skor tingkat keparahan</p>
+    </article>
+</section>
+
+<section class="tool-layout">
+    <article class="glass-card form-card" data-reveal>
+        <div class="section-heading">
+            <h2>Parameter fuzzy</h2>
+            <p>Atur nilai masukan dengan slider untuk melihat hasil penilaian demam.</p>
+        </div>
+
+        <form method="post" class="smart-form" data-animate-form>
+            <label class="field">
+                <span>Usia anak (bulan)</span>
+                <input type="number" name="age_months" min="0" max="60" value="{{ form_data.age_months }}" required>
+            </label>
+
+            <label class="field range-field">
+                <div class="field-head">
+                    <span>Suhu tubuh</span>
+                    <strong data-range-output="temperature_c">{{ "%.1f"|format(form_data.temperature_c) }} C</strong>
+                </div>
+                <input
+                    type="range"
+                    name="temperature_c"
+                    min="36"
+                    max="41.5"
+                    step="0.1"
+                    value="{{ form_data.temperature_c }}"
+                    data-range-id="temperature_c"
+                >
+                <small>Rentang penilaian dari normal sampai sangat tinggi.</small>
+            </label>
+
+            <label class="field range-field">
+                <div class="field-head">
+                    <span>Durasi demam</span>
+                    <strong data-range-output="duration_hours">{{ form_data.duration_hours }} jam</strong>
+                </div>
+                <input
+                    type="range"
+                    name="duration_hours"
+                    min="0"
+                    max="72"
+                    step="1"
+                    value="{{ form_data.duration_hours }}"
+                    data-range-id="duration_hours"
+                >
+                <small>Durasi dipakai untuk menaikkan urgensi bila demam menetap.</small>
+            </label>
+
+            <label class="field range-field">
+                <div class="field-head">
+                    <span>Kondisi anak</span>
+                    <strong data-range-output="condition_score">{{ form_data.condition_score }}/10</strong>
+                </div>
+                <input
+                    type="range"
+                    name="condition_score"
+                    min="0"
+                    max="10"
+                    step="1"
+                    value="{{ form_data.condition_score }}"
+                    data-range-id="condition_score"
+                >
+                <small>0 berarti masih aktif, 10 berarti sangat lemas atau tidak responsif.</small>
+            </label>
+
+            <button class="button button-primary submit-button" type="submit">
+                Hitung Tingkat Demam
+            </button>
+        </form>
+    </article>
+
+    <article class="glass-card result-card" data-reveal data-result-anchor>
+        <div class="section-heading">
+            <h2>Hasil fuzzy</h2>
+            <p>Skor akhir digabungkan dengan alert klinis sederhana untuk memberi konteks risiko.</p>
+        </div>
+
+        {% if result %}
+            <div class="gauge-shell">
+                <div
+                    class="severity-gauge {{ result.severity_key }}"
+                    data-score="{{ result.final_score }}"
+                    style="--gauge-angle: {{ result.gauge_angle }}deg;"
+                >
+                    <div class="gauge-core">
+                        <strong data-score-text>{{ result.final_score }}</strong>
+                        <span>/100</span>
+                    </div>
+                </div>
+                <div class="gauge-copy">
+                    <span class="eyebrow">Output</span>
+                    <h3>{{ result.severity_label }}</h3>
+                    <p>{{ result.summary }}</p>
+                    <div class="meta-row">
+                        <span>Skor fuzzy dasar: {{ result.base_score }}</span>
+                        <span>Skor akhir: {{ result.final_score }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insight-grid">
+                <article class="insight-card">
+                    <span class="mini-label">Suhu</span>
+                    <h3>{{ result.input_state.temperature }}</h3>
+                </article>
+                <article class="insight-card">
+                    <span class="mini-label">Durasi</span>
+                    <h3>{{ result.input_state.duration }}</h3>
+                </article>
+                <article class="insight-card">
+                    <span class="mini-label">Kondisi</span>
+                    <h3>{{ result.input_state.condition }}</h3>
+                </article>
+            </div>
+
+            {% if result.alerts %}
+            <section class="alert-box">
+                <h3>Faktor risiko tambahan</h3>
+                <ul class="clean-list">
+                    {% for item in result.alerts %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+
+            <section class="note-box">
+                <h3>Aturan yang paling aktif</h3>
+                <div class="stack-list compact-gap">
+                    {% for rule in result.fired_rules %}
+                    <article class="rule-card">
+                        <div class="meta-row">
+                            <span>{{ rule.output }}</span>
+                            <span>{{ rule.activation_pct }}%</span>
+                        </div>
+                        <p>{{ rule.description }}</p>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="note-box">
+                <h3>Saran tindak lanjut</h3>
+                <ul class="clean-list">
+                    {% for item in result.recommendations %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+                <p class="disclaimer">{{ result.disclaimer }}</p>
+            </section>
+        {% else %}
+            <div class="empty-state is-large">
+                <h3>Panel hasil siap dipakai</h3>
+                <p>Geser parameter input lalu hitung. Meter dan kartu insight akan dianimasikan setelah hasil muncul.</p>
+            </div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

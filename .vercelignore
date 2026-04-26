@@ -1,0 +1,12 @@
+# Local-only folders
+.vscode/
+.idea/
+.rmv/
+__pycache__/
+tests/
+
+# Python cache
+*.py[cod]
+
+# Docs not needed at runtime
+README.md

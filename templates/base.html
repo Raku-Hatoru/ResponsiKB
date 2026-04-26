@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ project_name }} | {% block title %}{% endblock %}</title>
+    <meta name="description" content="Aplikasi Flask untuk sistem pakar bayi dan sistem fuzzy demam anak kecil.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="page-shell" data-page="{{ page_name }}">
+    <div class="background-orb orb-one"></div>
+    <div class="background-orb orb-two"></div>
+    <div class="grid-noise"></div>
+
+    <header class="site-header" data-reveal>
+        <a class="brand-mark" href="{{ url_for('home') }}">
+            <span class="brand-dot"></span>
+            <span>
+                <strong>{{ project_name }}</strong>
+                <small>Expert system and fuzzy dashboard</small>
+            </span>
+        </a>
+
+        <nav class="site-nav">
+            <a class="{{ 'is-active' if page_name == 'home' else '' }}" href="{{ url_for('home') }}">Beranda</a>
+            <a class="{{ 'is-active' if page_name == 'expert' else '' }}" href="{{ url_for('expert') }}">Sistem Pakar</a>
+            <a class="{{ 'is-active' if page_name == 'fuzzy' else '' }}" href="{{ url_for('fuzzy') }}">Sistem Fuzzy</a>
+        </nav>
+    </header>
+
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer" data-reveal>
+        <p>{{ project_name }} dibuat untuk kebutuhan responsi dan pembelajaran. Semua hasil tetap perlu divalidasi oleh tenaga medis.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

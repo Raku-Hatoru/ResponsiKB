@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Beranda{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid" data-reveal>
+    <article class="dashboard-card card-message">
+        <span class="accent-rail"></span>
+        <div class="card-copy">
+            <span class="mini-label">Message</span>
+            <h1>UI dashboard baru dengan nuansa neomorphic, gelap, dan fokus ke data.</h1>
+            <p>
+                Satu aplikasi Flask untuk dua pendekatan AI: sistem pakar identifikasi penyakit bayi
+                dan sistem fuzzy penilaian keparahan demam anak kecil.
+            </p>
+        </div>
+    </article>
+
+    <article class="dashboard-card card-score">
+        <div class="icon-bubble">+</div>
+        <div class="score-copy">
+            <span class="mini-label">Presentasi ready</span>
+            <div class="metric-value">85,5%</div>
+        </div>
+        <span class="card-arrow">&gt;</span>
+    </article>
+
+    <article class="dashboard-card card-project gradient-card">
+        <div class="project-head">
+            <span class="gradient-pillar"></span>
+            <div>
+                <h2>NadiKecil</h2>
+                <p>Sistem cerdas untuk skrining awal kesehatan anak dalam satu alur demo yang ringkas.</p>
+            </div>
+            <span class="dots-menu">...</span>
+        </div>
+        <div class="hero-actions">
+            <a class="button button-primary" href="{{ url_for('expert') }}">Sistem Pakar</a>
+            <a class="button button-secondary" href="{{ url_for('fuzzy') }}">Sistem Fuzzy</a>
+        </div>
+    </article>
+
+    <article class="dashboard-card card-menu">
+        <div class="section-heading compact">
+            <h2>Mode cepat</h2>
+            <p>Pilih jalur presentasi sesuai demo yang ingin ditampilkan.</p>
+        </div>
+        <div class="stack-nav">
+            <a class="stack-link is-active" href="{{ url_for('home') }}">
+                <span>Beranda</span>
+                <strong>Overview dashboard</strong>
+            </a>
+            <a class="stack-link" href="{{ url_for('expert') }}">
+                <span>Sistem Pakar</span>
+                <strong>Gejala menuju diagnosis awal</strong>
+            </a>
+            <a class="stack-link" href="{{ url_for('fuzzy') }}">
+                <span>Sistem Fuzzy</span>
+                <strong>Suhu menuju skor keparahan</strong>
+            </a>
+        </div>
+    </article>
+
+    <article class="dashboard-card card-mini">
+        <div class="mini-copy">
+            <span class="small-caption">Basis gejala</span>
+            <strong>{{ "%02d"|format(dashboard_stats.symptom_count) }}</strong>
+            <p>indikator untuk sistem pakar</p>
+        </div>
+        <span class="side-line"></span>
+    </article>
+
+    <article class="dashboard-card card-highlight gradient-card">
+        <div class="mini-copy">
+            <span class="small-caption">Input fuzzy</span>
+            <strong>03</strong>
+            <p>suhu, durasi, dan kondisi anak</p>
+        </div>
+        <span class="side-line light"></span>
+    </article>
+
+    <article class="dashboard-card card-stat">
+        <strong class="stat-number">{{ "%02d"|format(dashboard_stats.disease_count) }}</strong>
+        <span class="small-caption">Profil</span>
+        <p>kemungkinan kondisi bayi</p>
+    </article>
+
+    <article class="dashboard-card card-stat">
+        <strong class="stat-number">{{ "%02d"|format(dashboard_stats.rule_count) }}</strong>
+        <span class="small-caption">Rules</span>
+        <p>aturan fuzzy aktif</p>
+    </article>
+</section>
+
+<section class="feature-grid support-grid">
+    <article class="feature-card" data-reveal>
+        <span class="eyebrow">Mengapa topik ini penting</span>
+        <h2>Masalahnya urgent dan dekat dengan kehidupan sehari-hari.</h2>
+        <p>
+            Orang tua sering butuh skrining cepat sebelum memutuskan observasi rumah, konsultasi,
+            atau penanganan segera. Dua modul ini dibuat untuk membantu proses triase awal secara edukatif.
+        </p>
+    </article>
+    <article class="feature-card" data-reveal>
+        <span class="eyebrow">Nilai guna sistem</span>
+        <h2>Satu aplikasi, dua pendekatan AI.</h2>
+        <p>
+            Sistem pakar memakai basis aturan gejala, sedangkan sistem fuzzy memakai penalaran bertingkat
+            agar hasil tidak hitam-putih. Keduanya tampil dalam UI yang konsisten dan mudah dipahami.
+        </p>
+    </article>
+    <article class="feature-card" data-reveal>
+        <span class="eyebrow">Motion layer</span>
+        <h2>Setiap aksi terasa halus, bukan sekadar berpindah.</h2>
+        <p>Card hover, gauge update, checked state, dan transisi halaman semuanya memakai pendekatan morph yang konsisten.</p>
+    </article>
+</section>
+{% endblock %}

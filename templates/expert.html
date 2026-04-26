@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Sistem Pakar{% endblock %}
+
+{% block content %}
+<section class="page-intro" data-reveal>
+    <span class="eyebrow">Sistem Pakar</span>
+    <h1>Identifikasi awal kemungkinan penyakit pada bayi.</h1>
+    <p>
+        Pilih gejala yang terlihat lalu biarkan basis aturan menghitung kondisi yang paling mendekati.
+        Hasil dibuat sebagai pendukung keputusan awal, bukan diagnosis akhir.
+    </p>
+</section>
+
+<section class="metric-strip" data-reveal>
+    <article class="metric-card">
+        <span class="small-caption">Gejala aktif</span>
+        <strong>{{ "%02d"|format(form_data.symptoms|length) }}</strong>
+        <p>dipilih pada sesi analisis ini</p>
+    </article>
+    <article class="metric-card">
+        <span class="small-caption">Basis gejala</span>
+        <strong>{{ "%02d"|format(expert_overview.symptom_count) }}</strong>
+        <p>parameter utama untuk inferensi</p>
+    </article>
+    <article class="metric-card">
+        <span class="small-caption">Profil penyakit</span>
+        <strong>{{ "%02d"|format(expert_overview.disease_count) }}</strong>
+        <p>kemungkinan kondisi bayi yang dipetakan</p>
+    </article>
+</section>
+
+<section class="tool-layout">
+    <article class="glass-card form-card" data-reveal>
+        <div class="section-heading">
+            <h2>Input gejala</h2>
+            <p>Masukkan usia bayi dan pilih gejala yang tampak paling relevan.</p>
+        </div>
+
+        <form method="post" class="smart-form" data-animate-form>
+            <label class="field">
+                <span>Usia bayi (bulan)</span>
+                <input type="number" name="age_months" min="0" max="24" value="{{ form_data.age_months }}" required>
+            </label>
+
+            <div class="symptom-groups">
+                {% for group_name, symptoms in symptom_groups %}
+                <section class="symptom-group">
+                    <div class="group-title">
+                        <h3>{{ group_name }}</h3>
+                    </div>
+                    <div class="choice-grid">
+                        {% for symptom in symptoms %}
+                        <label class="choice-chip">
+                            <input
+                                type="checkbox"
+                                name="symptoms"
+                                value="{{ symptom.id }}"
+                                {% if symptom.id in form_data.symptoms %}checked{% endif %}
+                            >
+                            <span>
+                                <strong>{{ symptom.label }}</strong>
+                                <small>{{ symptom.description }}</small>
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endfor %}
+            </div>
+
+            <button class="button button-primary submit-button" type="submit">
+                Analisis Gejala
+            </button>
+        </form>
+    </article>
+
+    <article class="glass-card result-card" data-reveal data-result-anchor>
+        <div class="section-heading">
+            <h2>Hasil inferensi</h2>
+            <p>Output akan menampilkan kecocokan gejala, red flag, dan saran observasi awal.</p>
+        </div>
+
+        {% if result %}
+            <div class="status-banner {{ 'danger' if result.needs_urgent_care else 'safe' }}">
+                <strong>{{ result.headline }}</strong>
+                <p>{{ result.summary }}</p>
+            </div>
+
+            <div class="token-list">
+                {% for label in result.selected_labels %}
+                <span class="token">{{ label }}</span>
+                {% endfor %}
+            </div>
+
+            {% if result.diagnoses %}
+                <div class="stack-list">
+                    {% for diagnosis in result.diagnoses %}
+                    <article class="diagnosis-card">
+                        <div class="diagnosis-topline">
+                            <div>
+                                <h3>{{ diagnosis.name }}</h3>
+                                <p>{{ diagnosis.summary }}</p>
+                            </div>
+                            <div class="score-pill">{{ diagnosis.score }}%</div>
+                        </div>
+                        <div class="progress-track">
+                            <span style="width: {{ diagnosis.score }}%;"></span>
+                        </div>
+                        <div class="meta-row">
+                            <span>{{ diagnosis.confidence_label }}</span>
+                            <span>{{ diagnosis.reference_hint }}</span>
+                        </div>
+                        <div class="token-list compact">
+                            {% for label in diagnosis.matched_symptoms %}
+                            <span class="token soft">{{ label }}</span>
+                            {% endfor %}
+                        </div>
+                        <ul class="clean-list">
+                            {% for advice in diagnosis.advice %}
+                            <li>{{ advice }}</li>
+                            {% endfor %}
+                        </ul>
+                    </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>Belum ada pola dominan</h3>
+                    <p>Tambahkan gejala yang lebih spesifik atau gunakan hasil ini untuk memutuskan kapan perlu konsultasi langsung.</p>
+                </div>
+            {% endif %}
+
+            {% if result.red_flags %}
+            <section class="alert-box">
+                <h3>Red flag yang terdeteksi</h3>
+                <ul class="clean-list">
+                    {% for item in result.red_flags %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+
+            <section class="note-box">
+                <h3>Catatan sistem</h3>
+                <ul class="clean-list">
+                    {% for item in result.general_advice %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+                <p class="disclaimer">{{ result.disclaimer }}</p>
+            </section>
+        {% else %}
+            <div class="empty-state is-large">
+                <h3>Siap dianalisis</h3>
+                <p>Pilih usia dan gejala bayi terlebih dahulu. Hasil akan muncul di panel ini dengan animasi transisi otomatis.</p>
+            </div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

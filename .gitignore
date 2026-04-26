@@ -1,0 +1,28 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+venv/
+env/
+ENV/
+
+# Test and tooling cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local editor and IDE files
+.vscode/
+.idea/
+
+# Local machine / generated folders
+.rmv/
+
+# OS files
+.DS_Store
+Thumbs.db
